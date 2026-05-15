@@ -99,6 +99,15 @@ function scrollTo(id: string) {
 function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeId, setActiveId] = useState("");
+
+  const links = [
+    { id: "wie-es-funktioniert", label: "Wie es funktioniert" },
+    { id: "vault", label: "Vault" },
+    { id: "claude-md", label: "claude.md" },
+    { id: "lernkreislauf", label: "Lernkreislauf" },
+    { id: "zeitachse", label: "Zeitachse" },
+  ];
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 40);
@@ -114,13 +123,43 @@ function Nav() {
     return () => window.removeEventListener("scroll", handler);
   }, [menuOpen]);
 
-  const links = [
-    { id: "wie-es-funktioniert", label: "Wie es funktioniert" },
-    { id: "vault", label: "Vault" },
-    { id: "claude-md", label: "claude.md" },
-    { id: "lernkreislauf", label: "Lernkreislauf" },
-    { id: "zeitachse", label: "Zeitachse" },
-  ];
+  // Intersection Observer: track which section is in view
+  useEffect(() => {
+    const sectionIds = links.map((l) => l.id);
+    const observers: IntersectionObserver[] = [];
+    // Map to track intersection ratios
+    const ratioMap: Record<string, number> = {};
+
+    const pickActive = () => {
+      // Pick the section with the highest intersection ratio
+      let best = "";
+      let bestRatio = 0;
+      for (const id of sectionIds) {
+        if ((ratioMap[id] ?? 0) > bestRatio) {
+          bestRatio = ratioMap[id];
+          best = id;
+        }
+      }
+      setActiveId(best);
+    };
+
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const obs = new IntersectionObserver(
+        ([entry]) => {
+          ratioMap[id] = entry.intersectionRatio;
+          pickActive();
+        },
+        { threshold: [0, 0.1, 0.25, 0.5, 0.75, 1.0], rootMargin: "-64px 0px 0px 0px" }
+      );
+      obs.observe(el);
+      observers.push(obs);
+    });
+
+    return () => observers.forEach((o) => o.disconnect());
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleNavClick = (id: string) => {
     setMenuOpen(false);
@@ -149,16 +188,33 @@ function Nav() {
 
           {/* Desktop links */}
           <div className="hidden md:flex items-center gap-6">
-            {links.map((l) => (
-              <button
-                key={l.id}
-                onClick={() => scrollTo(l.id)}
-                className="text-sm text-white/60 hover:text-white transition-colors duration-200 bg-transparent border-none p-0"
-                style={{ fontFamily: "'Inter', sans-serif" }}
-              >
-                {l.label}
-              </button>
-            ))}
+            {links.map((l) => {
+              const isActive = activeId === l.id;
+              return (
+                <button
+                  key={l.id}
+                  onClick={() => scrollTo(l.id)}
+                  className="relative text-sm transition-all duration-300 bg-transparent border-none p-0"
+                  style={{
+                    fontFamily: "'Inter', sans-serif",
+                    color: isActive ? "#38bdf8" : "rgba(255,255,255,0.55)",
+                    fontWeight: isActive ? 600 : 400,
+                  }}
+                >
+                  {l.label}
+                  {/* Active underline indicator */}
+                  <span
+                    className="absolute -bottom-1 left-0 right-0 h-px rounded-full transition-all duration-300"
+                    style={{
+                      background: "linear-gradient(90deg, #38bdf8, #10b981)",
+                      opacity: isActive ? 1 : 0,
+                      transform: isActive ? "scaleX(1)" : "scaleX(0)",
+                      transformOrigin: "left",
+                    }}
+                  />
+                </button>
+              );
+            })}
           </div>
 
           {/* Hamburger button (mobile only) */}
@@ -200,23 +256,34 @@ function Nav() {
           }}
         >
           <div className="flex flex-col px-6 py-4 gap-1">
-            {links.map((l, i) => (
+            {links.map((l, i) => {
+              const isActive = activeId === l.id;
+              return (
               <button
                 key={l.id}
                 onClick={() => handleNavClick(l.id)}
-                className="text-left py-3 text-base font-medium bg-transparent border-none transition-colors duration-200"
+                className="text-left py-3 text-base font-medium bg-transparent border-none transition-colors duration-200 flex items-center gap-2"
                 style={{
-                  color: "rgba(255,255,255,0.75)",
+                  color: isActive ? "#38bdf8" : "rgba(255,255,255,0.75)",
                   fontFamily: "'Inter', sans-serif",
+                  fontWeight: isActive ? 600 : 400,
                   borderBottom: i < links.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none",
                   transitionDelay: menuOpen ? `${i * 40}ms` : "0ms",
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = "#38bdf8")}
-                onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.75)")}
+                onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.color = "#38bdf8"; }}
+                onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.color = "rgba(255,255,255,0.75)"; }}
               >
+                {/* Active dot indicator */}
+                {isActive && (
+                  <span
+                    className="inline-block w-1.5 h-1.5 rounded-full flex-shrink-0"
+                    style={{ background: "linear-gradient(135deg, #38bdf8, #10b981)" }}
+                  />
+                )}
                 {l.label}
               </button>
-            ))}
+              );
+            })}
           </div>
         </div>
       </nav>
