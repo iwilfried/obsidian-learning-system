@@ -98,11 +98,21 @@ function scrollTo(id: string) {
 // ─── Navigation ───────────────────────────────────────────────────────────────
 function Nav() {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 40);
     window.addEventListener("scroll", handler);
     return () => window.removeEventListener("scroll", handler);
   }, []);
+
+  // Close menu on scroll
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handler = () => setMenuOpen(false);
+    window.addEventListener("scroll", handler, { passive: true });
+    return () => window.removeEventListener("scroll", handler);
+  }, [menuOpen]);
 
   const links = [
     { id: "wie-es-funktioniert", label: "Wie es funktioniert" },
@@ -112,37 +122,114 @@ function Nav() {
     { id: "zeitachse", label: "Zeitachse" },
   ];
 
+  const handleNavClick = (id: string) => {
+    setMenuOpen(false);
+    setTimeout(() => scrollTo(id), 50);
+  };
+
   return (
-    <nav
-      className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
-      style={{
-        background: scrolled ? "rgba(15,23,42,0.85)" : "transparent",
-        backdropFilter: scrolled ? "blur(16px)" : "none",
-        borderBottom: scrolled ? "1px solid rgba(255,255,255,0.06)" : "none",
-      }}
-    >
-      <div className="container flex items-center justify-between h-16">
-        <button
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="font-display font-bold text-lg gradient-text bg-transparent border-none p-0"
-          style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-        >
-          Obsidian ✦ KI
-        </button>
-        <div className="hidden md:flex items-center gap-6">
-          {links.map((l) => (
-            <button
-              key={l.id}
-              onClick={() => scrollTo(l.id)}
-              className="text-sm text-white/60 hover:text-white transition-colors duration-200 bg-transparent border-none p-0"
-              style={{ fontFamily: "'Inter', sans-serif" }}
-            >
-              {l.label}
-            </button>
-          ))}
+    <>
+      <nav
+        className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+        style={{
+          background: scrolled || menuOpen ? "rgba(15,23,42,0.95)" : "transparent",
+          backdropFilter: scrolled || menuOpen ? "blur(16px)" : "none",
+          borderBottom: scrolled || menuOpen ? "1px solid rgba(255,255,255,0.06)" : "none",
+        }}
+      >
+        <div className="container flex items-center justify-between h-16">
+          {/* Logo */}
+          <button
+            onClick={() => { setMenuOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+            className="font-display font-bold text-lg gradient-text bg-transparent border-none p-0"
+            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+          >
+            Obsidian ✦ KI
+          </button>
+
+          {/* Desktop links */}
+          <div className="hidden md:flex items-center gap-6">
+            {links.map((l) => (
+              <button
+                key={l.id}
+                onClick={() => scrollTo(l.id)}
+                className="text-sm text-white/60 hover:text-white transition-colors duration-200 bg-transparent border-none p-0"
+                style={{ fontFamily: "'Inter', sans-serif" }}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Hamburger button (mobile only) */}
+          <button
+            className="md:hidden flex flex-col justify-center items-center w-10 h-10 gap-1.5 bg-transparent border-none p-0"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label={menuOpen ? "Menü schließen" : "Menü öffnen"}
+          >
+            <span
+              className="block w-6 h-0.5 rounded-full transition-all duration-300"
+              style={{
+                background: "rgba(255,255,255,0.85)",
+                transform: menuOpen ? "translateY(8px) rotate(45deg)" : "none",
+              }}
+            />
+            <span
+              className="block w-6 h-0.5 rounded-full transition-all duration-300"
+              style={{
+                background: "rgba(255,255,255,0.85)",
+                opacity: menuOpen ? 0 : 1,
+              }}
+            />
+            <span
+              className="block w-6 h-0.5 rounded-full transition-all duration-300"
+              style={{
+                background: "rgba(255,255,255,0.85)",
+                transform: menuOpen ? "translateY(-8px) rotate(-45deg)" : "none",
+              }}
+            />
+          </button>
         </div>
-      </div>
-    </nav>
+
+        {/* Mobile dropdown */}
+        <div
+          className="md:hidden overflow-hidden transition-all duration-300"
+          style={{
+            maxHeight: menuOpen ? "320px" : "0px",
+            borderTop: menuOpen ? "1px solid rgba(255,255,255,0.06)" : "none",
+          }}
+        >
+          <div className="flex flex-col px-6 py-4 gap-1">
+            {links.map((l, i) => (
+              <button
+                key={l.id}
+                onClick={() => handleNavClick(l.id)}
+                className="text-left py-3 text-base font-medium bg-transparent border-none transition-colors duration-200"
+                style={{
+                  color: "rgba(255,255,255,0.75)",
+                  fontFamily: "'Inter', sans-serif",
+                  borderBottom: i < links.length - 1 ? "1px solid rgba(255,255,255,0.05)" : "none",
+                  transitionDelay: menuOpen ? `${i * 40}ms` : "0ms",
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = "#38bdf8")}
+                onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.75)")}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </nav>
+
+      {/* Backdrop overlay */}
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-40 md:hidden"
+          style={{ background: "rgba(0,0,0,0.4)" }}
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+    </>
   );
 }
 
