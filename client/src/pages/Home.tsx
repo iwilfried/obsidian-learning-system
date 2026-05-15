@@ -89,6 +89,12 @@ function ParticleCanvas() {
   return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />;
 }
 
+// ─── Smooth scroll helper ────────────────────────────────────────────────────
+function scrollTo(id: string) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 // ─── Navigation ───────────────────────────────────────────────────────────────
 function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -99,11 +105,11 @@ function Nav() {
   }, []);
 
   const links = [
-    { href: "#wie-es-funktioniert", label: "Wie es funktioniert" },
-    { href: "#vault", label: "Vault" },
-    { href: "#claude-md", label: "claude.md" },
-    { href: "#lernkreislauf", label: "Lernkreislauf" },
-    { href: "#zeitachse", label: "Zeitachse" },
+    { id: "wie-es-funktioniert", label: "Wie es funktioniert" },
+    { id: "vault", label: "Vault" },
+    { id: "claude-md", label: "claude.md" },
+    { id: "lernkreislauf", label: "Lernkreislauf" },
+    { id: "zeitachse", label: "Zeitachse" },
   ];
 
   return (
@@ -116,22 +122,23 @@ function Nav() {
       }}
     >
       <div className="container flex items-center justify-between h-16">
-        <span
-          className="font-display font-bold text-lg gradient-text"
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="font-display font-bold text-lg gradient-text bg-transparent border-none p-0"
           style={{ fontFamily: "'Space Grotesk', sans-serif" }}
         >
           Obsidian ✦ KI
-        </span>
+        </button>
         <div className="hidden md:flex items-center gap-6">
           {links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              className="text-sm text-white/60 hover:text-white transition-colors duration-200"
+            <button
+              key={l.id}
+              onClick={() => scrollTo(l.id)}
+              className="text-sm text-white/60 hover:text-white transition-colors duration-200 bg-transparent border-none p-0"
               style={{ fontFamily: "'Inter', sans-serif" }}
             >
               {l.label}
-            </a>
+            </button>
           ))}
         </div>
       </div>
@@ -187,9 +194,9 @@ function Hero() {
           das Gehirn hinter dem System ist.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <a
-            href="#wie-es-funktioniert"
-            className="px-8 py-3 rounded-lg font-semibold text-sm transition-all duration-200 active:scale-95"
+          <button
+            onClick={() => scrollTo("wie-es-funktioniert")}
+            className="px-8 py-3 rounded-lg font-semibold text-sm transition-all duration-200 active:scale-95 border-none"
             style={{
               background: "linear-gradient(135deg, #38bdf8, #10b981)",
               color: "#0f172a",
@@ -198,9 +205,9 @@ function Hero() {
             }}
           >
             Workflow erkunden →
-          </a>
-          <a
-            href="#claude-md"
+          </button>
+          <button
+            onClick={() => scrollTo("claude-md")}
             className="px-8 py-3 rounded-lg font-semibold text-sm transition-all duration-200 active:scale-95"
             style={{
               background: "rgba(255,255,255,0.05)",
@@ -210,7 +217,7 @@ function Hero() {
             }}
           >
             claude.md verstehen
-          </a>
+          </button>
         </div>
       </div>
       <div
