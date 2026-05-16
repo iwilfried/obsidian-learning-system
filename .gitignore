@@ -30,6 +30,9 @@ build/
 ehthumbs.db
 Thumbs.db
 
+# Manus internal config (contains secrets)
+.project-config.json
+
 # Logs
 logs
 *.log
