@@ -1143,9 +1143,9 @@ const CHECKLIST_STEPS = [
     color: "#38bdf8",
     steps: [
       { id: "obs-1", label: "Obsidian herunterladen & installieren", hint: "obsidian.md/download" },
-      { id: "obs-2", label: "Neuen Vault-Ordner anlegen (z.\u00a0B. ~/KI-Vault)", hint: "Lokaler Ordner auf dem Rechner" },
-      { id: "obs-3", label: "Vault in Obsidian \u00f6ffnen", hint: "File \u2192 Open Vault" },
-      { id: "obs-4", label: 'Erste Notiz \u201eWillkommen.md\u201c erstellen', hint: "Ctrl+N / Cmd+N" },
+      { id: "obs-2", label: "Neuen Vault-Ordner anlegen (z. B. ~/KI-Vault)", hint: "Lokaler Ordner auf dem Rechner" },
+      { id: "obs-3", label: "Vault in Obsidian öffnen", hint: "File → Open Vault" },
+      { id: "obs-4", label: 'Erste Notiz „Willkommen.md“ erstellen', hint: "Ctrl+N / Cmd+N" },
     ],
   },
   {
@@ -1153,9 +1153,9 @@ const CHECKLIST_STEPS = [
     color: "#a78bfa",
     steps: [
       { id: "cc-1", label: "Claude Code installieren (npm install -g @anthropic-ai/claude-code)", hint: "Node.js 18+ erforderlich" },
-      { id: "cc-2", label: "Claude Code im Vault-Ordner starten: claude", hint: "Terminal im Vault-Verzeichnis \u00f6ffnen" },
+      { id: "cc-2", label: "Claude Code im Vault-Ordner starten: claude", hint: "Terminal im Vault-Verzeichnis öffnen" },
       { id: "cc-3", label: "ANTHROPIC_API_KEY als Umgebungsvariable setzen", hint: "console.anthropic.com/keys" },
-      { id: "cc-4", label: 'Ersten Test-Prompt ausf\u00fchren: \u201eLege eine Notiz an\u201c', hint: "Pr\u00fcfen ob .md-Datei im Vault erscheint" },
+      { id: "cc-4", label: 'Ersten Test-Prompt ausführen: „Lege eine Notiz an“', hint: "Prüfen ob .md-Datei im Vault erscheint" },
     ],
   },
   {
@@ -1163,9 +1163,9 @@ const CHECKLIST_STEPS = [
     color: "#10b981",
     steps: [
       { id: "md-1", label: "Datei claude.md im Vault-Stammverzeichnis erstellen", hint: "Wird von Claude Code automatisch eingelesen" },
-      { id: "md-2", label: 'Arbeitsstil dokumentieren (Sprache, Format, Tiefe)', hint: 'Z.\u00a0B. \u201eAusgaben auf Deutsch, Markdown mit H2-Struktur\u201c' },
-      { id: "md-3", label: 'Konventionen festlegen (Dateinamen, Ordnerstruktur)', hint: 'Z.\u00a0B. \u201eJJJJ-MM-TT_Thema.md\u201c' },
-      { id: "md-4", label: "Ersten Pflege-Prompt ausf\u00fchren", hint: '\u201eBitte aktualisiere meine claude.md\u201c' },
+      { id: "md-2", label: 'Arbeitsstil dokumentieren (Sprache, Format, Tiefe)', hint: 'Z. B. „Ausgaben auf Deutsch, Markdown mit H2-Struktur“' },
+      { id: "md-3", label: 'Konventionen festlegen (Dateinamen, Ordnerstruktur)', hint: 'Z. B. „JJJJ-MM-TT_Thema.md“' },
+      { id: "md-4", label: "Ersten Pflege-Prompt ausführen", hint: '„Bitte aktualisiere meine claude.md“' },
     ],
   },
   {
@@ -1173,9 +1173,9 @@ const CHECKLIST_STEPS = [
     color: "#f59e0b",
     steps: [
       { id: "sk-1", label: "Skill Creator in Claude Code aktivieren: /skill-creator", hint: "Erstellt den Skills-Ordner automatisch" },
-      { id: "sk-2", label: "YouTube-Skill anlegen lassen", hint: 'Prompt: \u201eErstelle einen Skill f\u00fcr YouTube-Analyse\u201c' },
-      { id: "sk-3", label: "Notebook LM-Account erstellen (notebooklm.google.com)", hint: "Kostenloses Google-Konto gen\u00fcgt" },
-      { id: "sk-4", label: "Ersten vollst\u00e4ndigen Workflow testen", hint: "YouTube-URL \u2192 Analyse \u2192 Obsidian-Notiz" },
+      { id: "sk-2", label: "YouTube-Skill anlegen lassen", hint: 'Prompt: „Erstelle einen Skill für YouTube-Analyse“' },
+      { id: "sk-3", label: "Notebook LM-Account erstellen (notebooklm.google.com)", hint: "Kostenloses Google-Konto genügt" },
+      { id: "sk-4", label: "Ersten vollständigen Workflow testen", hint: "YouTube-URL → Analyse → Obsidian-Notiz" },
     ],
   },
 ];
@@ -1236,7 +1236,7 @@ function Checklist() {
             startklar
           </h2>
           <p className="text-base" style={{ color: "rgba(255,255,255,0.5)", fontFamily: "'Inter', sans-serif" }}>
-            Hake jeden Schritt ab \u2014 dein Fortschritt wird lokal gespeichert.
+            Hake jeden Schritt ab — dein Fortschritt wird lokal gespeichert.
           </p>
         </div>
 
@@ -1275,7 +1275,7 @@ function Checklist() {
               className="text-center mt-3 text-sm font-semibold"
               style={{ color: "#10b981", fontFamily: "'Space Grotesk', sans-serif" }}
             >
-              \u2728 System vollst\u00e4ndig eingerichtet \u2014 viel Erfolg!
+              ✨ System vollständig eingerichtet — viel Erfolg!
             </p>
           )}
         </div>
@@ -1407,7 +1407,7 @@ function Checklist() {
                 e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
               }}
             >
-              Fortschritt zur\u00fccksetzen
+              Fortschritt zurücksetzen
             </button>
           </div>
         )}
