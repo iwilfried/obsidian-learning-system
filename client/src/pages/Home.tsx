@@ -1191,7 +1191,7 @@ function Checklist() {
     }
   });
 
-  const [openPhase, setOpenPhase] = useState<string | null>(CHECKLIST_STEPS[0].phase);
+  const [openPhase, setOpenPhase] = useState<string | null>(null);
 
   const toggle = (id: string) => {
     setChecked((prev) => {
