@@ -1191,12 +1191,18 @@ function Checklist() {
     }
   });
 
+  const [openPhase, setOpenPhase] = useState<string | null>(CHECKLIST_STEPS[0].phase);
+
   const toggle = (id: string) => {
     setChecked((prev) => {
       const next = { ...prev, [id]: !prev[id] };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       return next;
     });
+  };
+
+  const togglePhase = (phase: string) => {
+    setOpenPhase((prev) => (prev === phase ? null : phase));
   };
 
   const resetAll = () => {
@@ -1284,20 +1290,26 @@ function Checklist() {
           {CHECKLIST_STEPS.map((phase) => {
             const phaseDone = phase.steps.filter((s) => checked[s.id]).length;
             const phaseTotal = phase.steps.length;
+            const isOpen = openPhase === phase.phase;
             return (
               <div
                 key={phase.phase}
                 className="reveal rounded-2xl overflow-hidden"
                 style={{
                   background: "rgba(255,255,255,0.03)",
-                  border: `1px solid ${phase.color}22`,
+                  border: `1px solid ${isOpen ? phase.color + "44" : phase.color + "22"}`,
+                  transition: "border-color 0.3s",
                 }}
               >
-                <div
-                  className="flex items-center justify-between px-6 py-4"
+                {/* Accordion header */}
+                <button
+                  onClick={() => togglePhase(phase.phase)}
+                  className="w-full flex items-center justify-between px-6 py-4 border-none text-left"
                   style={{
-                    borderBottom: `1px solid ${phase.color}18`,
-                    background: `${phase.color}08`,
+                    borderBottom: isOpen ? `1px solid ${phase.color}18` : "none",
+                    background: isOpen ? `${phase.color}10` : `${phase.color}06`,
+                    transition: "background 0.3s, border-bottom 0.3s",
+                    cursor: "pointer",
                   }}
                 >
                   <span
@@ -1306,19 +1318,38 @@ function Checklist() {
                   >
                     {phase.phase}
                   </span>
-                  <span
-                    className="text-xs px-2 py-0.5 rounded-full font-semibold"
-                    style={{
-                      background: `${phase.color}18`,
-                      color: phase.color,
-                      fontFamily: "'Inter', sans-serif",
-                    }}
-                  >
-                    {phaseDone}/{phaseTotal}
-                  </span>
-                </div>
+                  <div className="flex items-center gap-3">
+                    <span
+                      className="text-xs px-2 py-0.5 rounded-full font-semibold"
+                      style={{
+                        background: `${phase.color}18`,
+                        color: phase.color,
+                        fontFamily: "'Inter', sans-serif",
+                      }}
+                    >
+                      {phaseDone}/{phaseTotal}
+                    </span>
+                    <svg
+                      width="16" height="16" viewBox="0 0 16 16" fill="none"
+                      style={{
+                        transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
+                        transition: "transform 0.35s cubic-bezier(0.23,1,0.32,1)",
+                        flexShrink: 0,
+                      }}
+                    >
+                      <path d="M4 6l4 4 4-4" stroke={phase.color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </div>
+                </button>
 
-                <div className="flex flex-col">
+                {/* Collapsible steps */}
+                <div
+                  className="flex flex-col overflow-hidden"
+                  style={{
+                    maxHeight: isOpen ? `${phase.steps.length * 90}px` : "0px",
+                    transition: "max-height 0.4s cubic-bezier(0.23,1,0.32,1)",
+                  }}
+                >
                   {phase.steps.map((step, idx) => {
                     const done = !!checked[step.id];
                     return (
