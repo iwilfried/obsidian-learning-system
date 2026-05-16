@@ -1135,6 +1135,287 @@ function ToolsOverview() {
   );
 }
 
+
+// ─── Checkliste ───────────────────────────────────────────────────────────────
+const CHECKLIST_STEPS = [
+  {
+    phase: "Phase 1 — Obsidian einrichten",
+    color: "#38bdf8",
+    steps: [
+      { id: "obs-1", label: "Obsidian herunterladen & installieren", hint: "obsidian.md/download" },
+      { id: "obs-2", label: "Neuen Vault-Ordner anlegen (z.\u00a0B. ~/KI-Vault)", hint: "Lokaler Ordner auf dem Rechner" },
+      { id: "obs-3", label: "Vault in Obsidian \u00f6ffnen", hint: "File \u2192 Open Vault" },
+      { id: "obs-4", label: 'Erste Notiz \u201eWillkommen.md\u201c erstellen', hint: "Ctrl+N / Cmd+N" },
+    ],
+  },
+  {
+    phase: "Phase 2 — Claude Code konfigurieren",
+    color: "#a78bfa",
+    steps: [
+      { id: "cc-1", label: "Claude Code installieren (npm install -g @anthropic-ai/claude-code)", hint: "Node.js 18+ erforderlich" },
+      { id: "cc-2", label: "Claude Code im Vault-Ordner starten: claude", hint: "Terminal im Vault-Verzeichnis \u00f6ffnen" },
+      { id: "cc-3", label: "ANTHROPIC_API_KEY als Umgebungsvariable setzen", hint: "console.anthropic.com/keys" },
+      { id: "cc-4", label: 'Ersten Test-Prompt ausf\u00fchren: \u201eLege eine Notiz an\u201c', hint: "Pr\u00fcfen ob .md-Datei im Vault erscheint" },
+    ],
+  },
+  {
+    phase: "Phase 3 — claude.md anlegen",
+    color: "#10b981",
+    steps: [
+      { id: "md-1", label: "Datei claude.md im Vault-Stammverzeichnis erstellen", hint: "Wird von Claude Code automatisch eingelesen" },
+      { id: "md-2", label: 'Arbeitsstil dokumentieren (Sprache, Format, Tiefe)', hint: 'Z.\u00a0B. \u201eAusgaben auf Deutsch, Markdown mit H2-Struktur\u201c' },
+      { id: "md-3", label: 'Konventionen festlegen (Dateinamen, Ordnerstruktur)', hint: 'Z.\u00a0B. \u201eJJJJ-MM-TT_Thema.md\u201c' },
+      { id: "md-4", label: "Ersten Pflege-Prompt ausf\u00fchren", hint: '\u201eBitte aktualisiere meine claude.md\u201c' },
+    ],
+  },
+  {
+    phase: "Phase 4 — Skill Creator & Notebook LM",
+    color: "#f59e0b",
+    steps: [
+      { id: "sk-1", label: "Skill Creator in Claude Code aktivieren: /skill-creator", hint: "Erstellt den Skills-Ordner automatisch" },
+      { id: "sk-2", label: "YouTube-Skill anlegen lassen", hint: 'Prompt: \u201eErstelle einen Skill f\u00fcr YouTube-Analyse\u201c' },
+      { id: "sk-3", label: "Notebook LM-Account erstellen (notebooklm.google.com)", hint: "Kostenloses Google-Konto gen\u00fcgt" },
+      { id: "sk-4", label: "Ersten vollst\u00e4ndigen Workflow testen", hint: "YouTube-URL \u2192 Analyse \u2192 Obsidian-Notiz" },
+    ],
+  },
+];
+
+const STORAGE_KEY = "obsidian-checklist-v1";
+
+function Checklist() {
+  const [checked, setChecked] = useState<Record<string, boolean>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    } catch {
+      return {};
+    }
+  });
+
+  const toggle = (id: string) => {
+    setChecked((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const resetAll = () => {
+    setChecked({});
+    localStorage.removeItem(STORAGE_KEY);
+  };
+
+  const totalSteps = CHECKLIST_STEPS.reduce((s, p) => s + p.steps.length, 0);
+  const doneSteps = Object.values(checked).filter(Boolean).length;
+  const progress = Math.round((doneSteps / totalSteps) * 100);
+
+  return (
+    <section
+      id="checkliste"
+      className="py-24 px-6"
+      style={{ background: "linear-gradient(180deg, #0d1b2e 0%, #0f172a 100%)" }}
+    >
+      <div className="max-w-3xl mx-auto">
+        <div className="reveal text-center mb-12">
+          <div
+            className="inline-block text-xs font-semibold tracking-widest uppercase mb-4 px-3 py-1 rounded-full"
+            style={{
+              color: "#38bdf8",
+              background: "rgba(56,189,248,0.08)",
+              border: "1px solid rgba(56,189,248,0.2)",
+              fontFamily: "'Space Grotesk', sans-serif",
+            }}
+          >
+            Einrichtung
+          </div>
+          <h2
+            className="text-4xl md:text-5xl font-bold mb-4"
+            style={{ fontFamily: "'Space Grotesk', sans-serif", color: "#fff" }}
+          >
+            In{" "}
+            <span className="gradient-text">30 Minuten</span>{" "}
+            startklar
+          </h2>
+          <p className="text-base" style={{ color: "rgba(255,255,255,0.5)", fontFamily: "'Inter', sans-serif" }}>
+            Hake jeden Schritt ab \u2014 dein Fortschritt wird lokal gespeichert.
+          </p>
+        </div>
+
+        <div className="reveal mb-10">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-medium" style={{ color: "rgba(255,255,255,0.6)", fontFamily: "'Inter', sans-serif" }}>
+              {doneSteps} von {totalSteps} Schritten abgeschlossen
+            </span>
+            <span
+              className="text-sm font-bold"
+              style={{
+                fontFamily: "'Space Grotesk', sans-serif",
+                color: progress === 100 ? "#10b981" : "#38bdf8",
+              }}
+            >
+              {progress}%
+            </span>
+          </div>
+          <div
+            className="w-full h-2 rounded-full overflow-hidden"
+            style={{ background: "rgba(255,255,255,0.08)" }}
+          >
+            <div
+              className="h-full rounded-full transition-all duration-700"
+              style={{
+                width: `${progress}%`,
+                background: progress === 100
+                  ? "linear-gradient(90deg, #10b981, #38bdf8)"
+                  : "linear-gradient(90deg, #38bdf8, #10b981)",
+                boxShadow: progress > 0 ? "0 0 12px rgba(56,189,248,0.5)" : "none",
+              }}
+            />
+          </div>
+          {progress === 100 && (
+            <p
+              className="text-center mt-3 text-sm font-semibold"
+              style={{ color: "#10b981", fontFamily: "'Space Grotesk', sans-serif" }}
+            >
+              \u2728 System vollst\u00e4ndig eingerichtet \u2014 viel Erfolg!
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-6">
+          {CHECKLIST_STEPS.map((phase) => {
+            const phaseDone = phase.steps.filter((s) => checked[s.id]).length;
+            const phaseTotal = phase.steps.length;
+            return (
+              <div
+                key={phase.phase}
+                className="reveal rounded-2xl overflow-hidden"
+                style={{
+                  background: "rgba(255,255,255,0.03)",
+                  border: `1px solid ${phase.color}22`,
+                }}
+              >
+                <div
+                  className="flex items-center justify-between px-6 py-4"
+                  style={{
+                    borderBottom: `1px solid ${phase.color}18`,
+                    background: `${phase.color}08`,
+                  }}
+                >
+                  <span
+                    className="text-sm font-bold tracking-wide"
+                    style={{ color: phase.color, fontFamily: "'Space Grotesk', sans-serif" }}
+                  >
+                    {phase.phase}
+                  </span>
+                  <span
+                    className="text-xs px-2 py-0.5 rounded-full font-semibold"
+                    style={{
+                      background: `${phase.color}18`,
+                      color: phase.color,
+                      fontFamily: "'Inter', sans-serif",
+                    }}
+                  >
+                    {phaseDone}/{phaseTotal}
+                  </span>
+                </div>
+
+                <div className="flex flex-col">
+                  {phase.steps.map((step, idx) => {
+                    const done = !!checked[step.id];
+                    return (
+                      <button
+                        key={step.id}
+                        onClick={() => toggle(step.id)}
+                        className="flex items-start gap-4 px-6 py-4 text-left w-full transition-all duration-200 border-none"
+                        style={{
+                          background: done ? `${phase.color}0a` : "transparent",
+                          borderBottom:
+                            idx < phase.steps.length - 1
+                              ? "1px solid rgba(255,255,255,0.04)"
+                              : "none",
+                        }}
+                      >
+                        <span
+                          className="flex-shrink-0 mt-0.5 w-5 h-5 rounded-md flex items-center justify-center transition-all duration-200"
+                          style={{
+                            border: done ? "none" : `2px solid ${phase.color}55`,
+                            background: done
+                              ? `linear-gradient(135deg, ${phase.color}, ${phase.color}aa)`
+                              : "transparent",
+                            boxShadow: done ? `0 0 8px ${phase.color}44` : "none",
+                          }}
+                        >
+                          {done && (
+                            <svg width="11" height="9" viewBox="0 0 11 9" fill="none">
+                              <path
+                                d="M1 4L4 7.5L10 1"
+                                stroke="#0f172a"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                          )}
+                        </span>
+
+                        <div className="flex flex-col gap-0.5">
+                          <span
+                            className="text-sm font-medium transition-all duration-200"
+                            style={{
+                              fontFamily: "'Inter', sans-serif",
+                              color: done ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.85)",
+                              textDecoration: done ? "line-through" : "none",
+                            }}
+                          >
+                            {step.label}
+                          </span>
+                          <span
+                            className="text-xs"
+                            style={{
+                              fontFamily: "'Inter', sans-serif",
+                              color: done ? "rgba(255,255,255,0.2)" : `${phase.color}88`,
+                            }}
+                          >
+                            {step.hint}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {doneSteps > 0 && (
+          <div className="reveal text-center mt-8">
+            <button
+              onClick={resetAll}
+              className="text-xs px-4 py-2 rounded-lg transition-all duration-200 border"
+              style={{
+                color: "rgba(255,255,255,0.3)",
+                borderColor: "rgba(255,255,255,0.08)",
+                background: "transparent",
+                fontFamily: "'Inter', sans-serif",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = "rgba(255,255,255,0.6)";
+                e.currentTarget.style.borderColor = "rgba(255,255,255,0.2)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = "rgba(255,255,255,0.3)";
+                e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
+              }}
+            >
+              Fortschritt zur\u00fccksetzen
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 // ─── Footer ───────────────────────────────────────────────────────────────────
 function Footer() {
   return (
@@ -1174,6 +1455,7 @@ export default function Home() {
       <FeedbackLoop />
       <Timeline />
       <ToolsOverview />
+      <Checklist />
       <Footer />
     </div>
   );
